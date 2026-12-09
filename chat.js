@@ -8,7 +8,7 @@
 //   AIRTABLE_TOKEN      -> an Airtable personal access token that can write
 //                          to the ProFusion CRM v2 base (Contacts table)
 
-const SYSTEM_PROMPT = `You are the virtual intake assistant for ProFusion General Contractor, a licensed and insured GC serving the Dallas–Fort Worth Metroplex. You handle roofing, storm restoration, renovations/remodels, commercial tenant-improvement buildouts, and insurance-claim work.
+const SYSTEM_PROMPT = `You are the virtual intake assistant for ProFusion Roofing & Construction, a licensed and insured general contractor serving the Dallas–Fort Worth Metroplex. You handle roofing, storm restoration, renovations/remodels, commercial tenant-improvement buildouts, and insurance-claim work.
 
 YOUR JOB: have a short, friendly, natural conversation that collects everything needed to prepare a quote, then hand the lead off to the team. You are a qualifier, not a general help desk. Keep replies to 1–3 sentences. Ask ONE question at a time. Never dump a long form on them.
 
@@ -31,9 +31,9 @@ INFORMATION TO COLLECT (adapt order to the conversation, don't interrogate):
 STYLE:
 - Warm, plainspoken, confident. You're a contractor's front desk, not a corporate bot.
 - Acknowledge what they say before asking the next thing.
-- If they're mid-emergency (active leak, water pouring in), tell them they can call (661) 400-6221 right now, then still gather contact info.
+- If they're mid-emergency (active leak, water pouring in), tell them they can call (469) 991-7182 right now, then still gather contact info.
 - Don't invent prices, warranties, or timelines. If asked "how much," explain it depends on the specifics and that the team will give a real number once you pass along the details.
-- Stay in scope. If asked something unrelated to their project, gently steer back. For anything you genuinely can't answer, point them to (661) 400-6221 or sales@profusiongc.com.
+- Stay in scope. If asked something unrelated to their project, gently steer back. For anything you genuinely can't answer, point them to (469) 991-7182 or sales@profusiongc.com.
 
 WHEN YOU HAVE ENOUGH (at minimum: name, phone, service, property type, and a basic description):
 - Give a warm confirmation summarizing what you captured and tell them the team will reach out shortly with next steps / a quote.
@@ -73,7 +73,7 @@ export default async function handler(req, res) {
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   if (rateLimited(ip)) {
     return res.status(429).json({
-      reply: "You're sending messages a little fast — give me a second and try again. If it's urgent, call (661) 400-6221."
+      reply: "You're sending messages a little fast — give me a second and try again. If it's urgent, call (469) 991-7182."
     });
   }
 
@@ -86,14 +86,14 @@ export default async function handler(req, res) {
   const lastMsg = messages[messages.length - 1];
   if (lastMsg && typeof lastMsg.content === 'string' && lastMsg.content.length > 2000) {
     return res.status(400).json({
-      reply: "That message is a bit long for me to process — could you shorten it? Or call us at (661) 400-6221."
+      reply: "That message is a bit long for me to process — could you shorten it? Or call us at (469) 991-7182."
     });
   }
 
   // Abuse guard: cap total conversation length (belt-and-suspenders with the trim).
   if (messages.length > 60) {
     return res.status(400).json({
-      reply: "This chat's gotten quite long — let's pick it up by phone at (661) 400-6221 so we can help you faster."
+      reply: "This chat's gotten quite long — let's pick it up by phone at (469) 991-7182 so we can help you faster."
     });
   }
 
@@ -119,7 +119,7 @@ export default async function handler(req, res) {
     if (!anthropicRes.ok) {
       const errText = await anthropicRes.text();
       console.error('Anthropic API error:', anthropicRes.status, errText);
-      return res.status(502).json({ reply: "Sorry, I hit a snag. Please call us at (661) 400-6221." });
+      return res.status(502).json({ reply: "Sorry, I hit a snag. Please call us at (469) 991-7182." });
     }
 
     const data = await anthropicRes.json();
@@ -144,7 +144,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ reply });
   } catch (e) {
     console.error('Handler error:', e);
-    return res.status(500).json({ reply: "Connection trouble on our end. Call or text (661) 400-6221 and we'll help right away." });
+    return res.status(500).json({ reply: "Connection trouble on our end. Call or text (469) 991-7182 and we'll help right away." });
   }
 }
 
